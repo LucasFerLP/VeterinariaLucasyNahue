@@ -1,61 +1,49 @@
 package com.veterinaria.controller;
 
-import com.veterinaria.dao.EmpleadoDAO;
+import com.veterinaria.exception.AutenticacionException;
+import com.veterinaria.exception.DAOException;
 import com.veterinaria.model.Empleado;
+import com.veterinaria.service.EmpleadoService;
 import com.veterinaria.view.LoginView;
-import com.veterinaria.view.AdopcionView;
-import com.veterinaria.controller.AdopcionController;
-import com.veterinaria.dao.AdoptanteDAO;
-import com.veterinaria.dao.MascotaDAO;
-import com.veterinaria.dao.AdopcionDAO;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import javax.swing.JOptionPane;
 
 public class LoginController {
-    private LoginView view;
-    private EmpleadoDAO empleadoDAO;
+    private final LoginView view;
+    private final EmpleadoService empleadoService;
+    private final Navegador navegador;
 
-    public LoginController(LoginView view, EmpleadoDAO empleadoDAO) {
+    public LoginController(LoginView view, EmpleadoService empleadoService, Navegador navegador) {
         this.view = view;
-        this.empleadoDAO = empleadoDAO;
-        this.view.addLoginListener(new LoginListener());
-        this.view.addRegisterListener(new RegisterListener());
+        this.empleadoService = empleadoService;
+        this.navegador = navegador;
+        this.view.addLoginListener(e -> iniciarSesion());
+        this.view.addRegistrarListener(e -> registrarEmpleado());
     }
 
-    class LoginListener implements ActionListener {
-        public void actionPerformed(ActionEvent e) {
-            String usuario = view.getUsuario();
-            String password = view.getPassword();
-            Empleado empleado = empleadoDAO.buscarPorUsuarioYPassword(usuario, password);
-            if (empleado != null) {
-                view.mostrarMensaje("Login exitoso. ¡Bienvenido, " + empleado.getNombre() + "!");
-                view.setVisible(false);
-                AdopcionView adopcionView = new AdopcionView();
-                new AdopcionController(adopcionView, new AdoptanteDAO(), new MascotaDAO(), new AdopcionDAO(), empleado);
-                adopcionView.setVisible(true);
-            } else {
-                view.mostrarMensaje("Usuario o contraseña incorrectos.");
-            }
+    private void iniciarSesion() {
+        try {
+            Empleado empleado = empleadoService.iniciarSesion(view.getUsuario(), view.getPassword());
+            view.dispose();
+            navegador.mostrarPrincipal(empleado);
+        } catch (AutenticacionException e) {
+            view.limpiarPassword();
+            view.mostrarError(e.getMessage());
+        } catch (DAOException e) {
+            view.mostrarError("Error de base de datos: " + e.getMessage());
         }
     }
 
-    class RegisterListener implements ActionListener {
-        public void actionPerformed(ActionEvent e) {
-            String usuario = view.getUsuario();
-            String password = view.getPassword();
-            String nombre = JOptionPane.showInputDialog(view, "Ingrese su nombre completo:");
-            if (nombre != null && !nombre.isEmpty()) {
-                Empleado nuevo = new Empleado(nombre, usuario, password);
-                boolean registrado = empleadoDAO.registrarEmpleado(nuevo);
-                if (registrado) {
-                    view.mostrarMensaje("Empleado registrado correctamente.");
-                } else {
-                    view.mostrarMensaje("No se pudo registrar el empleado. ¿Usuario ya existe?");
-                }
-            } else {
-                view.mostrarMensaje("Debe ingresar un nombre válido.");
-            }
+    private void registrarEmpleado() {
+        String nombre = view.pedirNombreCompleto();
+        if (nombre == null) {
+            return; // cancelado
+        }
+        try {
+            Empleado nuevo = empleadoService.registrar(nombre, view.getUsuario(), view.getPassword());
+            view.mostrarMensaje("Empleado " + nuevo.getNombre() + " registrado. Ya puede ingresar.");
+        } catch (AutenticacionException e) {
+            view.mostrarError(e.getMessage());
+        } catch (DAOException e) {
+            view.mostrarError("Error de base de datos: " + e.getMessage());
         }
     }
-} 
+}

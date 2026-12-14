@@ -1,12 +1,22 @@
 package com.veterinaria.model;
 
+/** Atributos comunes a toda persona. No tiene sentido instanciarla directamente. */
 public abstract class PersonaBase implements Persona {
+    private int id;
     private String nombre;
-    private String identificacion;
 
-    public PersonaBase(String nombre, String identificacion) {
+    protected PersonaBase(String nombre) {
         this.nombre = nombre;
-        this.identificacion = identificacion;
+    }
+
+    @Override
+    public int getId() {
+        return id;
+    }
+
+    @Override
+    public void setId(int id) {
+        this.id = id;
     }
 
     @Override
@@ -20,12 +30,7 @@ public abstract class PersonaBase implements Persona {
     }
 
     @Override
-    public String getIdentificacion() {
-        return identificacion;
+    public String toString() {
+        return nombre;
     }
-
-    @Override
-    public void setIdentificacion(String identificacion) {
-        this.identificacion = identificacion;
-    }
-} 
+}

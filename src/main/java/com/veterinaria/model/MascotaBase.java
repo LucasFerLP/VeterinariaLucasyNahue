@@ -1,42 +1,71 @@
 package com.veterinaria.model;
 
 import java.time.LocalDate;
+import java.time.Period;
 
 public abstract class MascotaBase implements Mascota {
+    private int id;
     private String nombre;
     private LocalDate fechaNacimiento;
     private double peso;
+    private boolean disponible;
     private EstadoMascota estado;
 
-    public MascotaBase(String nombre, LocalDate fechaNacimiento, double peso) {
+    protected MascotaBase(String nombre, LocalDate fechaNacimiento, double peso) {
         this.nombre = nombre;
         this.fechaNacimiento = fechaNacimiento;
         this.peso = peso;
+        this.disponible = true;
         this.estado = new EstadoSaludable(); // Estado inicial por defecto
     }
 
+    @Override
+    public String getTipo() {
+        return getEspecie().getNombre();
+    }
+
+    public int getEdadEnAnios() {
+        return Period.between(fechaNacimiento, LocalDate.now()).getYears();
+    }
+
+    @Override
     public EstadoMascota getEstado() {
         return estado;
     }
 
+    @Override
     public void setEstado(EstadoMascota estado) {
         this.estado = estado;
     }
 
+    @Override
     public void mostrarRecomendaciones() {
         estado.mostrarRecomendaciones();
     }
 
+    @Override
     public boolean quiereJugar() {
         return estado.quiereJugar();
     }
 
+    @Override
     public void mensajeEstado() {
         estado.mensajeEstado();
     }
 
+    @Override
     public void notificarCambioTemperatura(double nuevaTemp) {
         estado.notificarCambioTemperatura(this, nuevaTemp);
+    }
+
+    @Override
+    public int getId() {
+        return id;
+    }
+
+    @Override
+    public void setId(int id) {
+        this.id = id;
     }
 
     @Override
@@ -70,17 +99,13 @@ public abstract class MascotaBase implements Mascota {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        MascotaBase that = (MascotaBase) o;
-        return nombre.equals(that.nombre) &&
-                fechaNacimiento.equals(that.fechaNacimiento);
+    public boolean isDisponible() {
+        return disponible;
     }
 
     @Override
-    public int hashCode() {
-        return nombre.hashCode() + fechaNacimiento.hashCode();
+    public void setDisponible(boolean disponible) {
+        this.disponible = disponible;
     }
 
     @Override
@@ -92,4 +117,9 @@ public abstract class MascotaBase implements Mascota {
     public boolean esCosa() {
         return false;
     }
-} 
+
+    @Override
+    public String toString() {
+        return nombre + " (" + getTipo() + ")";
+    }
+}

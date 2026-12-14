@@ -8,7 +8,12 @@ public class Conejo extends MascotaBase {
     }
 
     @Override
-    public String getTipo() {
-        return "Conejo";
+    public Especie getEspecie() {
+        return Especie.CONEJO;
     }
-} 
+
+    @Override
+    public String getRecomendacionesCuidado() {
+        return "Jaula amplia, heno ilimitado, alimentación especial y control dental.";
+    }
+}

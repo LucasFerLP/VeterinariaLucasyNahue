@@ -1,59 +1,62 @@
 package com.veterinaria.model;
 
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
+import java.time.LocalDate;
 
-public abstract class Adopcion {
-    protected Mascota mascota;
-    protected Adoptante adoptante;
-    protected Empleado empleado;
-    protected List<String> pasosEjecutados = new ArrayList<>();
+/**
+ * Entidad Adopcion: vincula (asociacion) un empleado, un adoptante y una mascota
+ * que existen de forma independiente a la adopcion.
+ */
+public class Adopcion {
+    private int id;
+    private LocalDate fecha;
+    private Empleado empleado;
+    private Adoptante adoptante;
+    private Mascota mascota;
 
-    public final void procesarAdopcion() throws DatosAdoptanteInvalidosException, MascotaNoRegistradaException, Exception {
-        registrarDatosAdoptante();
-        registrarDatosEmpleado();
-        validarMascotaRegistrada();
-        guardarDatosMascota();
-        pasosEjecutados.addAll(pasosComunes());
-        pasosEjecutados.addAll(pasosEspecificos());
-        generarTicket();
+    public Adopcion(Empleado empleado, Adoptante adoptante, Mascota mascota, LocalDate fecha) {
+        this.empleado = empleado;
+        this.adoptante = adoptante;
+        this.mascota = mascota;
+        this.fecha = fecha;
     }
 
-    protected void registrarDatosAdoptante() throws DatosAdoptanteInvalidosException {
-        if (adoptante == null || adoptante.getNombre() == null || adoptante.getNombre().isEmpty() || adoptante.getDireccion() == null || adoptante.getDireccion().isEmpty() || adoptante.getEdad() < 0) {
-            throw new DatosAdoptanteInvalidosException("Datos obligatorios del adoptante faltantes o incorrectos");
-        }
-        pasosEjecutados.add("Datos del adoptante registrados");
+    public int getId() {
+        return id;
     }
 
-    protected void registrarDatosEmpleado() {
-        pasosEjecutados.add("Datos del empleado registrados");
+    public void setId(int id) {
+        this.id = id;
     }
 
-    protected void validarMascotaRegistrada() throws MascotaNoRegistradaException {
-        if (!Veterinaria.getInstance().estaRegistrada(mascota)) {
-            throw new MascotaNoRegistradaException("La mascota no pertenece a la veterinaria");
-        }
-        pasosEjecutados.add("Mascota verificada en la veterinaria");
+    public LocalDate getFecha() {
+        return fecha;
     }
 
-    protected void guardarDatosMascota() {
-        pasosEjecutados.add("Datos de la mascota guardados");
+    public void setFecha(LocalDate fecha) {
+        this.fecha = fecha;
     }
 
-    protected List<String> pasosComunes() {
-        List<String> pasos = new ArrayList<>();
-        pasos.add("Generar ticket final");
-        return pasos;
+    public Empleado getEmpleado() {
+        return empleado;
     }
 
-    protected abstract List<String> pasosEspecificos();
-
-    protected void generarTicket() {
-        System.out.println("\n=== TICKET DE ADOPCIÓN ===");
-        for (String paso : pasosEjecutados) {
-            System.out.println("- " + paso);
-        }
+    public void setEmpleado(Empleado empleado) {
+        this.empleado = empleado;
     }
-} 
+
+    public Adoptante getAdoptante() {
+        return adoptante;
+    }
+
+    public void setAdoptante(Adoptante adoptante) {
+        this.adoptante = adoptante;
+    }
+
+    public Mascota getMascota() {
+        return mascota;
+    }
+
+    public void setMascota(Mascota mascota) {
+        this.mascota = mascota;
+    }
+}

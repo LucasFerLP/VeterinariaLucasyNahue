@@ -8,7 +8,12 @@ public class Gato extends MascotaBase {
     }
 
     @Override
-    public String getTipo() {
-        return "Gato";
+    public Especie getEspecie() {
+        return Especie.GATO;
     }
-} 
+
+    @Override
+    public String getRecomendacionesCuidado() {
+        return "Arenero limpio, rascador, desparasitación y vacunas al día.";
+    }
+}
