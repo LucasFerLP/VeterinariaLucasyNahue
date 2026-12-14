@@ -63,6 +63,8 @@ java -jar target/veterinaria-2.0.jar
 `mvn package` genera `target/veterinaria-2.0.jar` y copia la dependencia de H2 a `target/lib/`.
 El JAR la encuentra solo gracias al `Class-Path` de su manifest.
 
+En Windows, una vez compilado, también se puede abrir con doble clic en **`ejecutar.bat`**.
+
 Otras opciones:
 
 ```bash
